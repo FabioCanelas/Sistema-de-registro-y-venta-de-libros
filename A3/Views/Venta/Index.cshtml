@@ -1,0 +1,54 @@
+﻿@model List<A3.Models.Venta>
+
+<h2>Historial de Ventas</h2>
+
+<p>
+    @Html.ActionLink("Nueva Venta", "NuevaVenta", null, new { @class = "btn btn-success" })
+    @Html.ActionLink("Volver a Libros", "Index", "Home", null, new { @class = "btn btn-secondary" })
+</p>
+
+@if (TempData["Mensaje"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Mensaje"]
+    </div>
+}
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Fecha</th>
+            <th>Libro</th>
+            <th>Cantidad</th>
+            <th>Precio Unit.</th>
+            <th>Total</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model != null && Model.Any())
+        {
+            foreach (var venta in Model)
+            {
+                <tr>
+                    <td>@venta.VentaId</td>
+                    <td>@venta.FechaVenta.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@venta.Libro.Titulo</td>
+                    <td>@venta.Cantidad</td>
+                    <td>@venta.PrecioUnitario.ToString("C")</td>
+                    <td>@venta.Total.ToString("C")</td>
+                </tr>
+            }
+            <tr class="table-info">
+                <td colspan="5"><strong>Total General:</strong></td>
+                <td><strong>@Model.Sum(v => v.Total).ToString("C")</strong></td>
+            </tr>
+        }
+        else
+        {
+            <tr>
+                <td colspan="6" class="text-center">No hay ventas registradas</td>
+            </tr>
+        }
+    </tbody>
+</table>

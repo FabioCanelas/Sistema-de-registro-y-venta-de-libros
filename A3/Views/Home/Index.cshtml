@@ -1,0 +1,48 @@
+﻿@model List<A3.Models.Libro>
+
+<h2>Lista de Libros</h2>
+
+<p>
+    @Html.ActionLink("Agregar Nuevo Libro", "Registro", null, new { @class = "btn btn-primary" })
+    @Html.ActionLink("Ver Ventas", "Index", "Venta", null, new { @class = "btn btn-info" })
+    @Html.ActionLink("Nueva Venta", "NuevaVenta", "Venta", null, new { @class = "btn btn-success" })
+</p>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Título</th>
+            <th>Autor</th>
+            <th>Stock</th>
+            <th>Precio</th> <!-- ✅ Nueva columna -->
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model != null && Model.Any())
+        {
+            foreach (var libro in Model)
+            {
+                <tr>
+                    <td>@libro.LibroId</td>
+                    <td>@libro.Titulo</td>
+                    <td>@libro.Autor</td>
+                    <td>@libro.Stock</td>
+                    <td>@libro.Precio.ToString("C")</td> <!-- ✅ Mostrar precio -->
+                    <td>
+                        @Html.ActionLink("Editar", "Editar", new { id = libro.LibroId }, new { @class = "btn btn-sm btn-warning" })
+                        @Html.ActionLink("Eliminar", "Eliminar", new { id = libro.LibroId }, new { @class = "btn btn-sm btn-danger" })
+                        @Html.ActionLink("Vender", "NuevaVenta", "Venta", new { libroId = libro.LibroId }, new { @class = "btn btn-sm btn-success" })
+                    </td>
+                </tr>
+            }
+        }
+        else
+        {
+            <tr>
+                <td colspan="6" class="text-center">No hay libros registrados</td>
+            </tr>
+        }
+    </tbody>
+</table>

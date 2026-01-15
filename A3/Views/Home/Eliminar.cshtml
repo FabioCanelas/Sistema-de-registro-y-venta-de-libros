@@ -1,0 +1,30 @@
+﻿@model A3.Models.Libro
+
+<h2>Eliminar Libro</h2>
+
+<div class="alert alert-warning">
+    <h4>¿Estás seguro de que deseas eliminar este libro?</h4>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <h5 class="card-title">@Model.Titulo</h5>
+        <p class="card-text">
+            <strong>Autor:</strong> @Model.Autor<br />
+            <strong>ISBN:</strong> @Model.ISBN<br />
+            <strong>Fecha de Publicación:</strong> @Model.FechaPublicacion.ToString("dd/MM/yyyy")<br />
+            <strong>Stock:</strong> @Model.Stock
+        </p>
+    </div>
+</div>
+
+@using (Html.BeginForm("Eliminar", "Home", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.Hidden("id", Model.LibroId)
+
+    <div class="form-group mt-3">
+        <button type="submit" class="btn btn-danger">Sí, Eliminar</button>
+        @Html.ActionLink("Cancelar", "Index", null, new { @class = "btn btn-secondary" })
+    </div>
+}

@@ -1,0 +1,158 @@
+﻿@model A3.Models.Venta
+
+<h2>Registrar Nueva Venta</h2>
+
+@if (TempData["Mensaje"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Mensaje"]
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+@using (Html.BeginForm("NuevaVenta", "Venta", FormMethod.Post))
+{
+    if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger">
+            @Html.ValidationSummary(true)
+        </div>
+    }
+
+    <div class="form-group">
+        <label>Seleccionar Libro:</label>
+        @Html.DropDownList("LibroId", ViewBag.Libros as SelectList, "-- Seleccionar Libro --", new { @class = "form-control", @id = "libroSelect" })
+        <small>Libros disponibles: @(ViewBag.Libros as SelectList != null ? ((SelectList)ViewBag.Libros).Count() - 1 : 0)</small>
+    </div>
+
+    <div class="form-group">
+        <label>Stock Disponible:</label>
+        <input type="text" id="stockDisponible" class="form-control" readonly value="Selecciona un libro" style="background-color: #e9ecef; font-weight: bold;" />
+    </div>
+
+    <div class="form-group">
+        <label>Cantidad a Vender:</label>
+        @Html.TextBoxFor(m => m.Cantidad, new { @class = "form-control", type = "number", min = "1", @id = "cantidad", placeholder = "Ingresa la cantidad" })
+    </div>
+
+    <div class="form-group">
+        <label>Precio Unitario:</label>
+        <input type="text" id="precioUnitario" class="form-control" readonly value="Selecciona un libro" style="background-color: #e9ecef; font-weight: bold; color: #28a745;" />
+    </div>
+
+    <div class="form-group">
+        <label>Total a Pagar:</label>
+        <input type="text" id="totalPagar" class="form-control" readonly value="$0.00" style="background-color: #fff3cd; font-weight: bold; font-size: 18px; color: #856404; border: 2px solid #ffc107;" />
+    </div>
+
+    @Html.HiddenFor(m => m.PrecioUnitario, new { @id = "precioHidden" })
+
+    <div class="form-group">
+        <button type="submit" class="btn btn-success btn-lg">Registrar Venta</button>
+        @Html.ActionLink("Cancelar", "Index", null, new { @class = "btn btn-secondary" })
+    </div>
+}
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script>
+    // Verificar si jQuery se cargó correctamente
+    if (typeof jQuery === 'undefined') {
+        document.write('<script src="~/Scripts/jquery-1.10.2.min.js"><\/script>');
+    }
+</script>
+
+<script>
+$(document).ready(function() {
+    // Verificar que jQuery esté disponible
+    if (typeof $ === 'undefined') {
+        alert('❌ ERROR: jQuery no está cargado. Los campos no funcionarán.');
+        return;
+    }
+
+    // 📚 SELECTOR DE LIBRO
+    $('#libroSelect').change(function() {
+        var libroId = $(this).val();
+
+        if (libroId && libroId !== '') {
+            // Mostrar estados de carga
+            $('#stockDisponible').val('⏳ Cargando stock...');
+            $('#precioUnitario').val('⏳ Cargando precio...');
+            $('#totalPagar').val('⏳ Calculando...');
+
+            // AJAX call
+            $.ajax({
+                url: '@Url.Action("ObtenerDatosLibro", "Venta")',
+                type: 'GET',
+                data: { libroId: libroId },
+                timeout: 15000,
+                cache: false,
+                success: function(data) {
+                    if (data && typeof data === 'object' && !data.error) {
+                        if (data.precio && data.precio > 0) {
+                            // Actualizar campos con datos válidos
+                            $('#stockDisponible').val(data.stock + ' unidades disponibles');
+                            $('#precioUnitario').val('$' + parseFloat(data.precio).toFixed(2));
+                            $('#precioHidden').val(data.precio);
+                            $('#cantidad').attr('max', data.stock).val(1);
+                            calcularTotal();
+                        } else {
+                            $('#stockDisponible').val('❌ Libro sin precio');
+                            $('#precioUnitario').val('❌ $0.00');
+                            $('#totalPagar').val('❌ No disponible');
+                        }
+                    } else {
+                        $('#stockDisponible').val('❌ Error en datos');
+                        $('#precioUnitario').val('❌ Error');
+                        $('#totalPagar').val('❌ Error');
+                    }
+                },
+                error: function(xhr, status, error) {
+                    $('#stockDisponible').val('❌ Error de conexión');
+                    $('#precioUnitario').val('❌ Error');
+                    $('#totalPagar').val('❌ Error');
+                }
+            });
+        } else {
+            limpiarCampos();
+        }
+    });
+
+    // 🛒 CAMBIO DE CANTIDAD
+    $('#cantidad').on('input', function() {
+        calcularTotal();
+    });
+
+    // 💰 CALCULAR TOTAL
+    function calcularTotal() {
+        var cantidad = parseInt($('#cantidad').val()) || 0;
+        var precio = parseFloat($('#precioHidden').val()) || 0;
+        
+        if (cantidad > 0 && precio > 0) {
+            var total = cantidad * precio;
+            $('#totalPagar').val('$' + total.toFixed(2));
+        } else {
+            $('#totalPagar').val('$0.00');
+        }
+    }
+
+    // 🧹 LIMPIAR
+    function limpiarCampos() {
+        $('#stockDisponible').val('Selecciona un libro');
+        $('#precioUnitario').val('Selecciona un libro');
+        $('#totalPagar').val('$0.00');
+        $('#cantidad').val('');
+        $('#precioHidden').val('');
+    }
+});
+</script>
+
+<style>
+    .form-group { margin-bottom: 15px; }
+    .alert { margin-bottom: 10px; }
+</style></style>
